@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRmenue.tn — Menus digitaux pour restaurants</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --navy: #0f2340;
+    --blue: #1a5fa8;
+    --blue-light: #2d7dd2;
+    --accent: #e8f4ff;
+    --gray: #f5f7fa;
+    --text: #111827;
+    --text-muted: #5a6476;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --success: #059669;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--white); overflow-x: hidden; }
+  h1, h2, h3, h4 { font-family: 'Syne', sans-serif; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes phoneFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.25rem; color: var(--navy); letter-spacing: -0.5px; }
+  .logo span { color: var(--blue-light); }
+  .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+  .nav-links a { text-decoration: none; font-size: 0.88rem; font-weight: 500; color: var(--text-muted); transition: color 0.2s, transform 0.2s; display: inline-block; }
+  .nav-links a:hover { color: var(--navy); transform: translateY(-1px); }
+  .nav-cta { background: var(--navy); color: white; border: none; padding: 0.5rem 1.1rem; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.2s, box-shadow 0.2s; white-space: nowrap; }
+  .nav-cta:hover { background: var(--blue); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,35,64,0.18); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 22px; height: 2px; background: var(--navy); border-radius: 2px; transition: all 0.3s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .mobile-menu {
+    display: flex; position: fixed; top: 64px; left: 0; right: 0; background: white; border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; z-index: 99; flex-direction: column; gap: 0;
+    opacity: 0; visibility: hidden; transform: translateY(-10px); pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+  }
+  .mobile-menu.open { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+  .mobile-menu a { text-decoration: none; font-size: 0.95rem; font-weight: 500; color: var(--text); padding: 0.85rem 0; border-bottom: 1px solid var(--border); display: block; opacity: 0; transform: translateY(-6px); transition: opacity 0.25s ease, transform 0.25s ease, color 0.2s; }
+  .mobile-menu.open a { opacity: 1; transform: translateY(0); }
+  .mobile-menu.open a:nth-child(2) { transition-delay: 0.03s; }
+  .mobile-menu.open a:nth-child(3) { transition-delay: 0.06s; }
+  .mobile-menu.open a:nth-child(4) { transition-delay: 0.09s; }
+  .mobile-menu.open a:nth-child(5) { transition-delay: 0.12s; }
+  .mobile-menu a:last-child { border-bottom: none; }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    padding: 5rem 1.5rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(45,125,210,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(45,125,210,0.2);
+    color: #7dc4f8;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em;
+    padding: 0.35rem 1rem; border-radius: 20px;
+    border: 1px solid rgba(45,125,210,0.35);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    animation: fadeUp 0.65s ease 0.1s both;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 7vw, 3.6rem);
+    font-weight: 800; color: white;
+    line-height: 1.12;
+    max-width: 700px; margin: 0 auto 1.25rem;
+    letter-spacing: -1px;
+    animation: fadeUp 0.75s ease 0.2s both;
+  }
+  .hero h1 span { color: #7dc4f8; }
+  .hero p {
+    font-size: 1rem; color: rgba(255,255,255,0.65);
+    max-width: 500px; margin: 0 auto 2.5rem;
+    line-height: 1.7;
+    animation: fadeUp 0.75s ease 0.32s both;
+  }
+  .hero-btns { display: flex; gap: 0.85rem; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.75s ease 0.44s both; }
+  .btn-primary { background: var(--blue-light); color: white; border: none; padding: 0.85rem 1.6rem; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn-primary:hover { background: #3d8fe0; transform: translateY(-2px); box-shadow: 0 12px 24px rgba(45,125,210,0.28); }
+  .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.3); padding: 0.85rem 1.6rem; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.7); transform: translateY(-2px); background: rgba(255,255,255,0.06); }
+  .hero-stats {
+    display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+    margin-top: 3.5rem; padding-top: 2.5rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    animation: fadeIn 0.8s ease 0.58s both;
+  }
+  .stat { text-align: center; animation: fadeUp 0.65s ease both; }
+  .stat:nth-child(1) { animation-delay: 0.62s; }
+  .stat:nth-child(2) { animation-delay: 0.72s; }
+  .stat:nth-child(3) { animation-delay: 0.82s; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; color: white; }
+  .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-top: 0.2rem; }
+
+  /* SECTIONS */
+  section { padding: 4.5rem 1.5rem; }
+  .container { max-width: 960px; margin: 0 auto; }
+  .section-tag { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 0.75rem; }
+  .section-title { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 700; color: var(--navy); line-height: 1.2; margin-bottom: 1rem; letter-spacing: -0.5px; }
+  .section-sub { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; max-width: 500px; }
+
+  /* HOW IT WORKS */
+  .how { background: var(--gray); }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+  .step { background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border); transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+  .step:hover { --hover-y: -4px; border-color: rgba(45,125,210,0.35); box-shadow: 0 14px 28px rgba(15,35,64,0.08); }
+  .step-num { width: 34px; height: 34px; background: var(--navy); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.9rem; }
+  .step h4 { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 0.45rem; }
+  .step p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* SERVICES */
+  .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
+  .service-card { border-radius: 14px; padding: 1.75rem; border: 1.5px solid var(--border); transition: border-color 0.2s, box-shadow 0.25s ease; }
+  .service-card:hover { --hover-y: -4px; border-color: var(--blue-light); box-shadow: 0 16px 32px rgba(15,35,64,0.08); }
+  .service-card.featured { border-color: var(--blue); background: var(--accent); }
+  .service-tag { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.28rem 0.7rem; border-radius: 20px; display: inline-block; margin-bottom: 0.9rem; }
+  .tag-basic { background: #f0f4ff; color: #3366cc; }
+  .tag-pro { background: #dbeafe; color: var(--blue); }
+  .service-card h3 { font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: 0.55rem; }
+  .service-card > p { font-size: 0.87rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 1.1rem; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+  .feature-list li { font-size: 0.85rem; color: var(--text); display: flex; align-items: flex-start; gap: 0.45rem; }
+  .feature-list li::before { content: '✓'; color: var(--success); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* DEMO */
+  .demo-section { background: var(--navy); }
+  .demo-section .section-title { color: white; }
+  .demo-section .section-sub { color: rgba(255,255,255,0.6); }
+  .demo-section .section-tag { color: #7dc4f8; }
+  .demo-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-top: 2.5rem; }
+  .demo-phone {
+    background: white; border-radius: 28px; overflow: hidden;
+    border: 7px solid rgba(255,255,255,0.15);
+    box-shadow: 0 24px 50px rgba(0,0,0,0.4);
+    aspect-ratio: 9/16; max-width: 240px; margin: 0 auto;
+    display: flex; flex-direction: column;
+    animation: phoneFloat 5s ease-in-out infinite;
+  }
+  .phone-bar { background: #1a1a2e; height: 32px; display: flex; align-items: center; justify-content: center; }
+  .phone-notch { width: 70px; height: 16px; background: #000; border-radius: 0 0 10px 10px; }
+  .phone-iframe { flex: 1; border: none; width: 100%; }
+  .demo-text h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: white; margin-bottom: 0.9rem; }
+  .demo-text p { font-size: 0.88rem; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 1.25rem; }
+  .demo-link { color: #7dc4f8; font-size: 0.86rem; text-decoration: none; border-bottom: 1px solid rgba(125,196,248,0.3); padding-bottom: 2px; }
+  .demo-link:hover { border-color: #7dc4f8; }
+
+  /* PRICING */
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
+  .pricing-card { border-radius: 14px; padding: 1.75rem; border: 1.5px solid var(--border); transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+  .pricing-card:hover { --hover-y: -4px; border-color: rgba(45,125,210,0.4); box-shadow: 0 16px 32px rgba(15,35,64,0.08); }
+  .pricing-card.featured { border-color: var(--blue); background: var(--accent); }
+  .plan-name { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: 0.3rem; }
+  .plan-price { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; color: var(--navy); margin: 0.65rem 0 0.15rem; line-height: 1; }
+  .plan-price span { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
+  .plan-price-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem; }
+  .plan-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.6; }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .plan-features li { font-size: 0.85rem; color: var(--text); display: flex; align-items: flex-start; gap: 0.45rem; }
+  .plan-features li::before { content: '✓'; color: var(--success); font-weight: 700; flex-shrink: 0; }
+  .plan-btn { width: 100%; padding: 0.78rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+  .plan-btn.devis-standard { background: var(--navy); color: white; }
+  .plan-btn.devis-standard:hover { background: var(--blue); transform: translateY(-2px); }
+  .plan-btn.devis-featured { background: var(--blue-light); color: white; box-shadow: 0 4px 14px rgba(45,125,210,0.4); }
+  .plan-btn.devis-featured:hover { background: #3d8fe0; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(45,125,210,0.3); }
+  .popular-badge { display: inline-block; background: var(--blue); color: white; font-size: 0.7rem; font-weight: 600; padding: 0.22rem 0.65rem; border-radius: 20px; margin-bottom: 0.7rem; }
+
+  /* CONTACT */
+  .contact-inner { background: var(--navy); border-radius: 18px; padding: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+  .contact-inner h2 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 700; color: white; margin-bottom: 0.7rem; }
+  .contact-inner > div > p { font-size: 0.88rem; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 1.5rem; }
+  .contact-info { display: flex; flex-direction: column; gap: 0.9rem; }
+  .contact-info-item { display: flex; align-items: center; gap: 0.7rem; }
+  .contact-info-item span { font-size: 0.86rem; color: rgba(255,255,255,0.7); }
+  .contact-icon { width: 34px; height: 34px; background: rgba(255,255,255,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0; }
+  .form-group { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; }
+  .form-group label { font-size: 0.8rem; color: rgba(255,255,255,0.7); font-weight: 500; }
+  .form-group input, .form-group select {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+    padding: 0.65rem 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.87rem; color: white;
+    outline: none; transition: border-color 0.2s; width: 100%;
+  }
+  .form-group input::placeholder { color: rgba(255,255,255,0.3); }
+  .form-group input:focus, .form-group select:focus { border-color: rgba(125,196,248,0.6); }
+  .form-group select option { background: #0f2340; color: white; }
+  .submit-btn { width: 100%; padding: 0.8rem; background: var(--blue-light); color: white; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.93rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.2s, box-shadow 0.2s; }
+  .submit-btn:hover { background: #3d8fe0; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(45,125,210,0.28); }
+
+  /* FOOTER */
+  footer { background: #080f1a; padding: 2rem 1.5rem; text-align: center; }
+  footer p { font-size: 0.8rem; color: rgba(255,255,255,0.3); }
+  footer span { color: rgba(255,255,255,0.5); }
+
+  /* SCROLL REVEALS */
+  .reveal {
+    --reveal-y: 24px;
+    --hover-y: 0px;
+    opacity: 0;
+    transform: translateY(calc(var(--reveal-y) + var(--hover-y)));
+    transition: opacity 0.65s ease, transform 0.65s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  .reveal.in-view { --reveal-y: 0px; opacity: 1; }
+  .reveal.in-view:hover { transition-delay: 0ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.001ms !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+    .demo-phone { translate: 0 0; }
+  }
+
+  /* ===== RESPONSIVE MOBILE ===== */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+
+    .hero { padding: 3.5rem 1.25rem 3rem; }
+    .hero-stats { gap: 1.5rem; }
+    .stat-num { font-size: 1.6rem; }
+
+    .steps { grid-template-columns: 1fr; }
+
+    .services-grid { grid-template-columns: 1fr; }
+
+    .demo-wrapper { grid-template-columns: 1fr; gap: 2rem; }
+    .demo-phone { max-width: 220px; }
+    .demo-text { text-align: center; }
+
+    .pricing-grid { grid-template-columns: 1fr; }
+
+    .contact-inner { grid-template-columns: 1fr; padding: 1.75rem; gap: 2rem; }
+
+    section { padding: 3.5rem 1.25rem; }
+  }
+
+  @media (max-width: 400px) {
+    .hero h1 { font-size: 1.85rem; }
+    .hero-btns { flex-direction: column; align-items: center; }
+    .btn-primary, .btn-outline { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">QR<span>menue</span>.tn</div>
+  <ul class="nav-links">
+    <li><a href="#comment">Comment ça marche</a></li>
+    <li><a href="#services">Nos services</a></li>
+    <li><a href="#demo">Démo</a></li>
+    <li><a href="#tarifs">Tarifs</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Nous contacter</button>
+  <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#comment" onclick="closeMobile()">Comment ça marche</a>
+  <a href="#services" onclick="closeMobile()">Nos services</a>
+  <a href="#demo" onclick="closeMobile()">Démo</a>
+  <a href="#tarifs" onclick="closeMobile()">Tarifs</a>
+  <a href="#contact" onclick="closeMobile()" style="color: var(--blue); font-weight: 600;">Nous contacter →</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🇹🇳 Fait pour les restaurants tunisiens</div>
+  <h1>Votre menu en ligne,<br><span>scannable en 2 secondes</span></h1>
+  <p>Nous créons des menus digitaux professionnels accessibles via QR code — avec ou sans commande en ligne. Simple, rapide, et sans application à télécharger.</p>
+  <div class="hero-btns">
+    <a href="#demo" class="btn-primary">Voir la démo →</a>
+    <a href="#contact" class="btn-outline">Nous contacter</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">2s</div><div class="stat-label">Temps de chargement</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Mobile-friendly</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">App à installer</div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="comment">
+  <div class="container">
+    <div class="section-tag">Processus</div>
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <p class="section-sub">En quelques jours, votre menu est en ligne et votre QR code est prêt à être imprimé.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h4>Vous nous contactez</h4><p>Vous choisissez votre formule et nous envoyez les infos de votre établissement et votre menu.</p></div>
+      <div class="step"><div class="step-num">2</div><h4>Nous créons votre menu</h4><p>Notre équipe conçoit un menu digital beau, rapide et adapté à votre image.</p></div>
+      <div class="step"><div class="step-num">3</div><h4>Vous recevez votre QR</h4><p>On vous livre votre QR code prêt à l'impression — à coller sur les tables, la vitrine ou les supports.</p></div>
+      <div class="step"><div class="step-num">4</div><h4>Vos clients scannent</h4><p>Ils voient votre menu instantanément sur leur téléphone, sans télécharger quoi que ce soit.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="section-tag">Nos offres</div>
+    <h2 class="section-title">Choisissez votre formule</h2>
+    <p class="section-sub">Deux solutions adaptées à vos besoins, que vous souhaitiez afficher votre menu ou aussi prendre des commandes.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <span class="service-tag tag-basic">Menu digital</span>
+        <h3>Menu QR uniquement</h3>
+        <p>Un menu digital élégant, accessible via QR code. Vos clients voient vos plats, prix et photos sans rien télécharger.</p>
+        <ul class="feature-list">
+          <li>Menu complet avec photos et descriptions</li>
+          <li>Design personnalisé à votre identité</li>
+          <li>QR code prêt à l'impression</li>
+          <li>Mise à jour des prix sur demande</li>
+          <li>Compatible tous smartphones</li>
+        </ul>
+      </div>
+      <div class="service-card featured">
+        <span class="service-tag tag-pro">Complet</span>
+        <h3>Menu + Commande en ligne</h3>
+        <p>Tout ce que la formule de base offre, plus un système de commande directement depuis le téléphone du client.</p>
+        <ul class="feature-list">
+          <li>Tout ce qui est inclus dans "Menu QR"</li>
+          <li>Panier et passage de commande</li>
+          <li>Notifications des nouvelles commandes</li>
+          <li>Gestion par numéro de table</li>
+          <li>Idéal pour réduire les allers-retours</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo-section" id="demo">
+  <div class="container">
+    <div class="section-tag">Exemple réel</div>
+    <h2 class="section-title">Voyez le résultat par vous-même</h2>
+    <p class="section-sub">Ce menu a été réalisé pour un de nos clients. Cliquez pour explorer.</p>
+    <div class="demo-wrapper">
+      <div>
+        <div class="demo-phone">
+          <div class="phone-bar"><div class="phone-notch"></div></div>
+          <iframe class="phone-iframe" src="https://yassinebh78.github.io/pizzariaroyal1/?table=1" title="Démo menu Pizzaria Royal"></iframe>
+        </div>
+      </div>
+      <div class="demo-text">
+        <h3>Pizzaria Royal — Menu QR en action</h3>
+        <p>Un menu complet avec catégories, descriptions et photos. Le client scanne, navigue, et commande — sans application, sans friction.</p>
+        <p>Ce type de menu est livré en quelques jours après réception de vos informations.</p>
+        <a href="https://yassinebh78.github.io/pizzariaroyal1/?table=1" target="_blank" class="demo-link">Ouvrir le menu en plein écran →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section id="tarifs">
+  <div class="container">
+    <div class="section-tag">Tarifs</div>
+    <h2 class="section-title">Des prix clairs et accessibles</h2>
+    <p class="section-sub">Paiement unique à la création. Pas d'abonnement caché, pas de surprise.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">Menu QR</div>
+        <div class="plan-price">250 <span>DT</span></div>
+        <div class="plan-price-sub">Paiement unique · livraison en 3–5 jours</div>
+        <p class="plan-desc">Menu digital complet, livré avec QR code prêt à l'impression.</p>
+        <ul class="plan-features">
+          <li>Design personnalisé</li>
+          <li>Photos et descriptions des plats</li>
+          <li>QR code imprimable fourni</li>
+          <li>Optimisé mobile</li>
+          <li>Livraison en 3–5 jours</li>
+        </ul>
+        <button class="plan-btn devis-standard" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Demander un devis →</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="popular-badge">Recommandé</div>
+        <div class="plan-name">Menu + Commande</div>
+        <div class="plan-price">120 <span>DT/mois</span></div>
+        <div class="plan-price-sub">Abonnement mensuel · livraison en 5–7 jours</div>
+        <p class="plan-desc">Menu QR avec système de commande intégré pour vos clients.</p>
+        <ul class="plan-features">
+          <li>Tout ce qui est dans "Menu QR"</li>
+          <li>Système de commande par table</li>
+          <li>Notifications en temps réel</li>
+          <li>Interface de gestion des commandes</li>
+          <li>Livraison en 5–7 jours</li>
+        </ul>
+        <button class="plan-btn devis-featured" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Demander un devis →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner">
+      <div>
+        <h2>Prêt à digitaliser votre menu ?</h2>
+        <p>Contactez-nous et nous vous répondons dans les 24 heures. Pas d'engagement, juste une conversation.</p>
+        <div class="contact-info">
+          <div class="contact-info-item"><div class="contact-icon">📞</div><span>+216 XX XXX XXX</span></div>
+          <div class="contact-info-item"><div class="contact-icon">📧</div><span>contact@qrmenue.tn</span></div>
+          <div class="contact-info-item"><div class="contact-icon">💬</div><span>WhatsApp disponible</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="form-group">
+          <label>Nom du restaurant</label>
+          <input type="text" placeholder="Ex: Café El Yasmine">
+        </div>
+        <div class="form-group">
+          <label>Votre nom</label>
+          <input type="text" placeholder="Ex: Mohamed Ben Ali">
+        </div>
+        <div class="form-group">
+          <label>Téléphone / WhatsApp</label>
+          <input type="tel" placeholder="+216 XX XXX XXX">
+        </div>
+        <div class="form-group">
+          <label>Formule souhaitée</label>
+          <select>
+            <option value="">Choisir une formule...</option>
+            <option>Menu QR — 250 DT</option>
+            <option>Menu + Commande — 120 DT/mois</option>
+            <option>Je ne sais pas encore</option>
+          </select>
+        </div>
+        <button class="submit-btn">Envoyer ma demande →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p><span>QRmenue.tn</span> — Menus digitaux pour restaurants & cafés en Tunisie · © 2025</p>
+</footer>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+      closeMobile();
+    }
+  });
+
+  const revealItems = document.querySelectorAll('.section-tag, .section-title, .section-sub, .step, .service-card, .demo-phone, .demo-text, .pricing-card, .contact-inner, footer');
+
+  revealItems.forEach((item, index) => {
+    item.classList.add('reveal');
+    item.style.setProperty('--reveal-delay', `${(index % 4) * 70}ms`);
+  });
+
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          const delay = Number.parseInt(entry.target.style.getPropertyValue('--reveal-delay'), 10) || 0;
+          window.setTimeout(() => {
+            entry.target.style.setProperty('--reveal-delay', '0ms');
+          }, delay + 700);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+    revealItems.forEach((item) => revealObserver.observe(item));
+  } else {
+    revealItems.forEach((item) => {
+      item.classList.add('in-view');
+      item.style.setProperty('--reveal-delay', '0ms');
+    });
+  }
+</script>
+
+</body>
+</html>
